@@ -51,5 +51,9 @@ DELETE FROM `creature_template_model` WHERE `CreatureID` = 9500300;
 DELETE FROM `creature_template_movement` WHERE `CreatureId` = 9500300;
 DELETE FROM `creature_template_locale` WHERE `entry` = 9500300;
 
+-- The module's messages.
+DELETE FROM `module_string_locale` WHERE `module` = 'mod-forever-hunter';
+DELETE FROM `module_string` WHERE `module` = 'mod-forever-hunter';
+
 -- Call Stabled Pet: back to the stock trainer level, 80.
 UPDATE `trainer_spell` SET `ReqLevel` = 80 WHERE `TrainerId` = 7 AND `SpellId` = 62757;

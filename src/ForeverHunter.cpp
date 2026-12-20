@@ -68,6 +68,7 @@
 #include "Item.h"
 #include "Map.h"
 #include "ObjectAccessor.h"
+#include "ObjectMgr.h"
 #include "Opcodes.h"
 #include "Pet.h"
 #include "Player.h"
@@ -84,6 +85,7 @@
 #include <array>
 #include <cmath>
 #include <list>
+#include <string>
 #include <vector>
 
 namespace
@@ -334,6 +336,34 @@ namespace
         return !master || !master->IsInCombat();
     }
 
+    // The module's texts in module_string (module_string_locale for the other languages). The
+    // ids must match data/sql/db-world/updates/mod_forever_hunter_2026_12_20_00.sql.
+    constexpr char const* MODULE_STRING_MODULE = "mod-forever-hunter";
+    constexpr uint32 STRING_PET_HOLD_NOTICE = 1;
+
+    // A module text in the player's language, else in English. The English text here stands in if
+    // the row is missing (SQL not applied yet): ObjectMgr's locale lookup returns a bad pointer then.
+    std::string ModuleText(Player const* player, uint32 id, char const* english)
+    {
+        ModuleString const* text = sObjectMgr->GetModuleString(MODULE_STRING_MODULE, id);
+        if (!text || text->Content.empty() || text->Content[DEFAULT_LOCALE].empty())
+            return english;
+
+        std::string result = text->Content[DEFAULT_LOCALE];
+        ObjectMgr::GetLocaleString(text->Content, player->GetSession()->GetSessionDbLocaleIndex(), result);
+        return result;
+    }
+
+    // The target's name as the player's client shows it.
+    std::string LocalName(Player const* player, Unit const* target)
+    {
+        std::string name = target->GetName();
+        if (Creature const* creature = target->ToCreature())
+            if (CreatureLocale const* locale = sObjectMgr->GetCreatureLocale(creature->GetEntry()))
+                ObjectMgr::GetLocaleString(locale->Name, player->GetSession()->GetSessionDbLocaleIndex(), name);
+        return name;
+    }
+
     // Tell the hunter why the pet didn't go, once per mob and then every couple of seconds.
     void SendPetHoldNotice(Player* hunter, Unit const* target)
     {
@@ -344,7 +374,9 @@ namespace
 
         notice->target = target->GetGUID();
         notice->sent = now;
-        ChatHandler(hunter->GetSession()).SendNotification("Your pet won't start a new fight: {} is not in combat.", target->GetName());
+        std::string const text = ModuleText(hunter, STRING_PET_HOLD_NOTICE,
+            "Your pet won't start a new fight: {} is not in combat.");
+        ChatHandler(hunter->GetSession()).SendNotification(text.c_str(), LocalName(hunter, target));
     }
 
     // Whether this pet command would start a second fight: an attack, or one of the pet's
