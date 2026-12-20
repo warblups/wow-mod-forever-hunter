@@ -41,6 +41,7 @@ UPDATE `item_template` SET
     `spellid_1` = 21179, `spelltrigger_1` = 2, `spellppmRate_1` = 2,
     `spellcategorycooldown_2` = 60000, `description` = ''
 WHERE `entry` = 17223;
+UPDATE `item_template_locale` SET `Description` = '' WHERE `ID` IN (17074, 17223) AND `locale` = 'frFR';
 DELETE FROM `spell_dbc` WHERE `ID` = 90360;
 DELETE FROM `spell_proc` WHERE `SpellId` = 90360;
 
@@ -48,6 +49,7 @@ DELETE FROM `spell_proc` WHERE `SpellId` = 90360;
 DELETE FROM `creature_template` WHERE `entry` = 9500300;
 DELETE FROM `creature_template_model` WHERE `CreatureID` = 9500300;
 DELETE FROM `creature_template_movement` WHERE `CreatureId` = 9500300;
+DELETE FROM `creature_template_locale` WHERE `entry` = 9500300;
 
 -- Call Stabled Pet: back to the stock trainer level, 80.
 UPDATE `trainer_spell` SET `ReqLevel` = 80 WHERE `TrainerId` = 7 AND `SpellId` = 62757;
